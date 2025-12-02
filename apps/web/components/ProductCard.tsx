@@ -4,6 +4,7 @@ interface ProductCardProps {
     className?: string;
     title?: string;
     price?: string;
+    originalPrice?: string;
     image?: string;
     onBuy?: () => void;
 }
@@ -12,6 +13,7 @@ export default function ProductCard({
     className,
     title = "Limited Edition Hoodie",
     price = "$49.99",
+    originalPrice,
     image,
     onBuy
 }: ProductCardProps) {
@@ -31,7 +33,14 @@ export default function ProductCard({
             </div>
             <div className="flex justify-between items-start mb-1">
                 <h3 className="font-bold text-lg leading-tight">{title}</h3>
-                <span className="font-mono text-green-400 font-bold">{price}</span>
+                <div className="flex flex-col items-end">
+                    {originalPrice && (
+                        <span className="text-xs text-gray-400 line-through decoration-red-500 decoration-2">{originalPrice}</span>
+                    )}
+                    <span className={clsx("font-mono font-bold", originalPrice ? "text-red-400 text-xl" : "text-green-400")}>
+                        {price}
+                    </span>
+                </div>
             </div>
             <p className="text-xs text-gray-400 mb-3">Only 3 left in stock!</p>
             <button

@@ -15,7 +15,7 @@ export class ProductsService {
             id: 'prod_1',
             title: 'Limited Edition Hoodie',
             price: '$49.99',
-            image: 'https://images.unsplash.com/photo-1556906781-9a412961d28c?q=80&w=2000&auto=format&fit=crop',
+            image: 'https://images.unsplash.com/photo-1578768079052-aa76e52ff62e?q=80&w=800&auto=format&fit=crop',
             talkingPoints: [
                 'Hand-stitched in Italy.',
                 'Made from 100% organic cotton.',
@@ -27,7 +27,7 @@ export class ProductsService {
             id: 'prod_2',
             title: 'Vintage Denim Jacket',
             price: '$89.99',
-            image: 'https://images.unsplash.com/photo-1576871337622-98d48d1cf531?q=80&w=2000&auto=format&fit=crop',
+            image: 'https://images.unsplash.com/photo-1576871337622-98d48d1cf531?q=80&w=800&auto=format&fit=crop',
             talkingPoints: [
                 'Authentic 90s vintage.',
                 'Perfectly distressed look.',
@@ -39,7 +39,7 @@ export class ProductsService {
             id: 'prod_3',
             title: 'Urban Cargo Pants',
             price: '$65.00',
-            image: 'https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?q=80&w=2000&auto=format&fit=crop',
+            image: 'https://images.unsplash.com/photo-1624378439575-d8705ad7ae80?q=80&w=800&auto=format&fit=crop',
             talkingPoints: [
                 'Multiple functional pockets.',
                 'Water-resistant fabric.',

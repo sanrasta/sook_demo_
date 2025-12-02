@@ -40,7 +40,10 @@ export default function useAgora(client: IAgoraRTCClient | undefined) {
         };
 
         const handleUserJoined = (user: any) => {
-            setRemoteUsers((prevUsers) => [...prevUsers, user]);
+            setRemoteUsers((prevUsers) => {
+                if (prevUsers.some(u => u.uid === user.uid)) return prevUsers;
+                return [...prevUsers, user];
+            });
         };
 
         const handleUserLeft = (user: any) => {
@@ -75,19 +78,36 @@ export default function useAgora(client: IAgoraRTCClient | undefined) {
             localVideoTrack.stop();
             localVideoTrack.close();
         }
+        setRemoteUsers([]);
         setLocalAudioTrack(undefined);
         setLocalVideoTrack(undefined);
-        setRemoteUsers([]);
-        setJoinState(false);
         await client?.leave();
     };
 
-    const publishLocalTracks = async () => {
+    const setRole = async (role: 'host' | 'audience') => {
         if (!client) return;
-        const [microphoneTrack, cameraTrack] = await AgoraRTC.createMicrophoneAndCameraTracks();
-        setLocalAudioTrack(microphoneTrack);
-        setLocalVideoTrack(cameraTrack);
-        await client.publish([microphoneTrack, cameraTrack]);
+        await client.setClientRole(role);
+
+        if (role === 'host') {
+            // Create and publish tracks
+            const microphoneTrack = await AgoraRTC.createMicrophoneAudioTrack();
+            const cameraTrack = await AgoraRTC.createCameraVideoTrack();
+            await client.publish([microphoneTrack, cameraTrack]);
+            setLocalAudioTrack(microphoneTrack);
+            setLocalVideoTrack(cameraTrack);
+        } else {
+            // Unpublish and close tracks
+            if (localAudioTrack) {
+                await client.unpublish(localAudioTrack);
+                localAudioTrack.close();
+                setLocalAudioTrack(undefined);
+            }
+            if (localVideoTrack) {
+                await client.unpublish(localVideoTrack);
+                localVideoTrack.close();
+                setLocalVideoTrack(undefined);
+            }
+        }
     };
 
     return {
@@ -97,6 +117,6 @@ export default function useAgora(client: IAgoraRTCClient | undefined) {
         leave,
         join,
         remoteUsers,
-        publishLocalTracks
+        setRole
     };
 }

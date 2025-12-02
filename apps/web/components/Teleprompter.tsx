@@ -1,61 +1,79 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 interface TeleprompterProps {
     talkingPoints: string[];
     productTitle: string;
+    socket?: any;
 }
 
-export default function Teleprompter({ talkingPoints, productTitle }: TeleprompterProps) {
+export default function Teleprompter({ talkingPoints, productTitle, socket }: TeleprompterProps) {
     const [currentIndex, setCurrentIndex] = useState(0);
+    const [aiOverride, setAiOverride] = useState<string | null>(null);
 
-    // Auto-scroll the teleprompter every 5 seconds
+    // Reset when product changes
     useEffect(() => {
+        setCurrentIndex(0);
+        setAiOverride(null);
+    }, [productTitle]);
+
+    // Listen for AI updates (Telepathic Mode)
+    useEffect(() => {
+        if (!socket) return;
+        const handleAiUpdate = (payload: { text: string }) => {
+            setAiOverride(payload.text);
+            // Clear override after 8 seconds
+            setTimeout(() => setAiOverride(null), 8000);
+        };
+        socket.on('ai:teleprompter', handleAiUpdate);
+        return () => {
+            socket.off('ai:teleprompter', handleAiUpdate);
+        };
+    }, [socket]);
+
+    // Cycle through talking points
+    useEffect(() => {
+        if (aiOverride) return; // Pause cycling if AI is speaking
+
         const interval = setInterval(() => {
             setCurrentIndex((prev) => (prev + 1) % talkingPoints.length);
         }, 5000);
-        return () => clearInterval(interval);
-    }, [talkingPoints]);
 
-    // Reset index when product changes
-    useEffect(() => {
-        setCurrentIndex(0);
-    }, [productTitle]);
+        return () => clearInterval(interval);
+    }, [talkingPoints, aiOverride]);
 
     return (
-        <div className="bg-black/80 border border-gray-700 rounded-xl p-6 w-full max-w-md shadow-2xl">
-            <div className="flex items-center justify-between mb-4">
-                <h3 className="text-xs font-bold text-blue-400 uppercase tracking-wider">AI Teleprompter</h3>
-                <span className="text-xs text-gray-500">Live Assist</span>
+        <div className="bg-black/50 backdrop-blur p-6 rounded-xl border border-gray-700 h-48 flex flex-col justify-center items-center text-center relative overflow-hidden">
+            <div className="absolute top-2 left-4 text-xs font-bold text-blue-400 tracking-wider uppercase">
+                {aiOverride ? '✨ AI SUGGESTION' : 'AI TELEPROMPTER'}
             </div>
 
-            <div className="h-32 relative overflow-hidden flex items-center justify-center text-center">
-                <AnimatePresence mode="wait">
-                    <motion.div
-                        key={productTitle + currentIndex}
-                        initial={{ opacity: 0, y: 20 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        exit={{ opacity: 0, y: -20 }}
-                        transition={{ duration: 0.5 }}
-                        className="absolute w-full"
-                    >
-                        <p className="text-2xl font-medium text-white leading-relaxed">
-                            "{talkingPoints[currentIndex]}"
-                        </p>
-                    </motion.div>
-                </AnimatePresence>
-            </div>
+            <AnimatePresence mode="wait">
+                <motion.div
+                    key={aiOverride || currentIndex}
+                    initial={{ opacity: 0, y: 20 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -20 }}
+                    transition={{ duration: 0.5 }}
+                    className={`text-2xl font-medium ${aiOverride ? 'text-yellow-300' : 'text-white'}`}
+                >
+                    "{aiOverride || talkingPoints[currentIndex]}"
+                </motion.div>
+            </AnimatePresence>
 
-            <div className="mt-4 flex justify-center gap-1">
-                {talkingPoints.map((_, idx) => (
-                    <div
-                        key={idx}
-                        className={`h-1 rounded-full transition-all duration-300 ${idx === currentIndex ? 'w-8 bg-blue-500' : 'w-2 bg-gray-700'}`}
-                    />
-                ))}
-            </div>
+            {/* Progress Dots */}
+            {!aiOverride && (
+                <div className="absolute bottom-4 flex gap-2">
+                    {talkingPoints.map((_, i) => (
+                        <div
+                            key={i}
+                            className={`w-8 h-1 rounded-full transition-colors ${i === currentIndex ? 'bg-blue-500' : 'bg-gray-700'}`}
+                        />
+                    ))}
+                </div>
+            )}
         </div>
     );
 }
